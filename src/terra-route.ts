@@ -45,6 +45,10 @@ class TerraRoute implements Router {
     private heuristicQueryStamp = 1; // Monotonic stamp to avoid clearing heuristic cache each query
     private scratchCapacity = 0; // Current capacity of scratch arrays
 
+    // Lazily cache radians and latitude cosines for the default routing heuristic.
+    private heuristicCoordinateCache: Float64Array | null = null;
+    private heuristicCoordinateValid: Uint8Array | null = null;
+
     // Reused open set to avoid heap allocations during repeated getRoute calls.
     // (If a custom heap doesn't implement `clear()`, we fall back to constructing anew.)
     private openForward: InstanceType<HeapConstructor> | null = null;
@@ -67,6 +71,8 @@ class TerraRoute implements Router {
         // Reset internal structures for a fresh build
         this.coordinateIndexMap = new Map(); // Clear coordinate index map
         this.coordinates = []; // Clear coordinates array
+        this.heuristicCoordinateCache = null;
+        this.heuristicCoordinateValid = null;
         this.adjacencyList = []; // Will not be populated during build; reserved for dynamic nodes post-build
         // Reset CSR structures (will rebuild below)
         this.csrOffsets = null;
@@ -309,6 +315,17 @@ class TerraRoute implements Router {
         const landmarkNodeCount = this.landmarkNodeCount;
         const landmarkCount = this.landmarkCount;
 
+        const useCachedHaversine = measureDistance === haversineDistance && !landmarkDistancesFlat;
+        if (useCachedHaversine) {
+            this.ensureHeuristicCoordinates(coordinates.length);
+        }
+        const heuristicCoordinates = this.heuristicCoordinateCache;
+        const heuristicCoordinateValid = this.heuristicCoordinateValid;
+        const radiansPerDegree = Math.PI / 180;
+        const endLatitude = useCachedHaversine ? endCoordinates[1] * radiansPerDegree : 0;
+        const endLongitude = useCachedHaversine ? endCoordinates[0] * radiansPerDegree : 0;
+        const endLatitudeCosine = useCachedHaversine ? Math.cos(endLatitude) : 0;
+
         // Ensure and init scratch buffers
         const nodeCount = coordinates.length; // Current number of nodes (may be >= csrNodeCount if new nodes added)
         this.ensureScratch(nodeCount); // Allocate scratch arrays if needed
@@ -354,6 +371,22 @@ class TerraRoute implements Router {
                         }
                     }
                     heuristic[node] = lowerBound;
+                } else if (useCachedHaversine) {
+                    // Keep the default distance formula and operation order, reusing
+                    // node geometry across queries and destination geometry within one query.
+                    const coordinateOffset = node * 3;
+                    if (heuristicCoordinateValid![node] === 0) {
+                        const latitude = coordinates[node][1] * radiansPerDegree;
+                        heuristicCoordinates![coordinateOffset] = latitude;
+                        heuristicCoordinates![coordinateOffset + 1] = coordinates[node][0] * radiansPerDegree;
+                        heuristicCoordinates![coordinateOffset + 2] = Math.cos(latitude);
+                        heuristicCoordinateValid![node] = 1;
+                    }
+                    const latitudeSine = Math.sin((endLatitude - heuristicCoordinates![coordinateOffset]) / 2);
+                    const longitudeSine = Math.sin((endLongitude - heuristicCoordinates![coordinateOffset + 1]) / 2);
+                    const haversine = latitudeSine * latitudeSine
+                        + heuristicCoordinates![coordinateOffset + 2] * endLatitudeCosine * longitudeSine * longitudeSine;
+                    heuristic[node] = 6371 * (2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine)));
                 } else {
                     heuristic[node] = measureDistance(coordinates[node], endCoordinates);
                 }
@@ -373,7 +406,7 @@ class TerraRoute implements Router {
         }
 
         gF[startIndex] = 0;
-    gScoreStamp[startIndex] = queryStamp;
+        gScoreStamp[startIndex] = queryStamp;
         openF2.insert(getHeuristic(startIndex), startIndex);
 
         while (openF2.size() > 0) {
@@ -621,6 +654,23 @@ class TerraRoute implements Router {
         return index;
     }
 
+    // Preserve cached coordinates when expansion or query endpoints add nodes.
+    private ensureHeuristicCoordinates(size: number): void {
+        if (this.heuristicCoordinateValid && this.heuristicCoordinateValid.length >= size) {
+            return;
+        }
+
+        const capacity = Math.max(size, (this.heuristicCoordinateValid?.length ?? 0) * 2);
+        const coordinates = new Float64Array(capacity * 3);
+        const valid = new Uint8Array(capacity);
+        if (this.heuristicCoordinateCache && this.heuristicCoordinateValid) {
+            coordinates.set(this.heuristicCoordinateCache);
+            valid.set(this.heuristicCoordinateValid);
+        }
+        this.heuristicCoordinateCache = coordinates;
+        this.heuristicCoordinateValid = valid;
+    }
+
     // Ensure scratch arrays are allocated with at least `size` capacity.
     private ensureScratch(size: number): void {
         const ifAlreadyBigEnough = this.scratchCapacity >= size
@@ -691,4 +741,4 @@ class TerraRoute implements Router {
 
 }
 
-export { TerraRoute, createCheapRuler, haversineDistance }  
+export { TerraRoute, createCheapRuler, haversineDistance }
