@@ -1,0 +1,60 @@
+{
+  "city": "berlin",
+  "center": [
+    13.405,
+    52.52
+  ],
+  "areaSquareKilometers": 3,
+  "bounds": [
+    13.392200406766236,
+    52.51221164643103,
+    13.417799593233763,
+    52.52778835356898
+  ],
+  "query": "[out:json][timeout:180][maxsize:134217728];\nway[\"highway\"][\"area\"!=\"yes\"][\"highway\"!~\"^(proposed|construction|abandoned|razed|platform|rest_area|services)$\"](52.51221164643103,13.392200406766236,52.52778835356898,13.417799593233763);\nout body geom;\n",
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "downloadedAt": "2026-09-08T21:41:31.429Z",
+  "osmTimestamp": "2026-09-08T21:39:37Z",
+  "attribution": "© OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "licenseUrl": "https://www.openstreetmap.org/copyright",
+  "reference": "benchmark/data/network.json",
+  "referenceSha256": "b4a417c695b560d4cd0017e30357e7926696111ef1cdfbb6c1ef6717a2e5fba6",
+  "rawSha256": "b60b28e75b36b580a97efdf5b02bf163c2a698d8e1f17c4074ae7596c635bff1",
+  "downloadedWays": 4400,
+  "beforeSnapping": {
+    "features": 4409,
+    "nodes": 9920,
+    "segments": 11631,
+    "components": 49,
+    "largestComponentNodes": 9534,
+    "largestComponentPercent": 96.10887096774194,
+    "bounds": [
+      13.392200406766236,
+      52.51221164643103,
+      13.417799593233763,
+      52.52778835356898
+    ]
+  },
+  "snapping": {
+    "thresholdMeters": 0.5,
+    "mergedCoordinates": 160,
+    "maximumDisplacementMeters": 0.49670832403734605,
+    "removedConsecutiveCoordinates": 126,
+    "removedFeatures": 20
+  },
+  "afterSnapping": {
+    "features": 4389,
+    "nodes": 9759,
+    "segments": 11505,
+    "components": 48,
+    "largestComponentNodes": 9433,
+    "largestComponentPercent": 96.65949380059432,
+    "bounds": [
+      13.392200406766236,
+      52.51221164643103,
+      13.417799593233763,
+      52.52778835356898
+    ]
+  }
+}
