@@ -305,9 +305,32 @@ class TerraRoute implements Router {
         const endCoordinates = end.geometry.coordinates;
 
         this.ensureLandmarkHeuristicData();
+        // An isolated endpoint cannot be part of a route in the undirected CSR graph.
+        if (
+            csrOffsets && startIndex < csrNodeCount && endIndex < csrNodeCount &&
+            (csrOffsets[startIndex] === csrOffsets[startIndex + 1] ||
+                csrOffsets[endIndex] === csrOffsets[endIndex + 1])
+        ) {
+            return null;
+        }
+
         const landmarkDistancesFlat = this.landmarkDistancesFlat;
         const landmarkNodeCount = this.landmarkNodeCount;
         const landmarkCount = this.landmarkCount;
+        // Resolve the destination side of each usable landmark once per query.
+        const destinationDistances: number[] = [];
+        const landmarkOffsets: number[] = [];
+        const useLandmarks = landmarkDistancesFlat !== null && endIndex < landmarkNodeCount;
+        if (useLandmarks) {
+            for (let landmark = 0; landmark < landmarkCount; landmark++) {
+                const offset = landmark * landmarkNodeCount;
+                const distance = landmarkDistancesFlat[offset + endIndex];
+                if (Number.isFinite(distance)) {
+                    destinationDistances.push(distance);
+                    landmarkOffsets.push(offset);
+                }
+            }
+        }
 
         // Ensure and init scratch buffers
         const nodeCount = coordinates.length; // Current number of nodes (may be >= csrNodeCount if new nodes added)
@@ -335,22 +358,12 @@ class TerraRoute implements Router {
             if (heuristicStamp[node] !== queryStamp) {
                 heuristicStamp[node] = queryStamp;
 
-                if (landmarkDistancesFlat && landmarkCount > 0 && node < landmarkNodeCount && endIndex < landmarkNodeCount) {
+                if (useLandmarks && node < landmarkNodeCount) {
                     let lowerBound = 0;
-                    for (let l = 0, offset = 0; l < landmarkCount; l++, offset += landmarkNodeCount) {
-                        const distanceToNode = landmarkDistancesFlat[offset + node];
-                        const distanceToEnd = landmarkDistancesFlat[offset + endIndex];
-
-                        if (!Number.isFinite(distanceToNode) || !Number.isFinite(distanceToEnd)) {
-                            continue;
-                        }
-
-                        const landmarkLowerBound = distanceToEnd >= distanceToNode
-                            ? distanceToEnd - distanceToNode
-                            : distanceToNode - distanceToEnd;
-
-                        if (landmarkLowerBound > lowerBound) {
-                            lowerBound = landmarkLowerBound;
+                    for (let landmark = 0; landmark < landmarkOffsets.length; landmark++) {
+                        const distance = landmarkDistancesFlat[landmarkOffsets[landmark] + node];
+                        if (Number.isFinite(distance)) {
+                            lowerBound = Math.max(lowerBound, Math.abs(destinationDistances[landmark] - distance));
                         }
                     }
                     heuristic[node] = lowerBound;
@@ -473,6 +486,8 @@ class TerraRoute implements Router {
         const targetLandmarkCount = Math.min(this.maxLandmarks, nodeCount);
         const selected = new Uint8Array(nodeCount);
         const allDistances: Float64Array[] = [];
+        const nearestDistances = new Float64Array(nodeCount);
+        nearestDistances.fill(Number.POSITIVE_INFINITY);
 
         let source = 0;
         for (let landmarkIndex = 0; landmarkIndex < targetLandmarkCount; landmarkIndex++) {
@@ -480,6 +495,9 @@ class TerraRoute implements Router {
 
             const computedDistances = this.computeShortestDistancesFrom(source, nodeCount, offsets, indices, distances);
             allDistances.push(computedDistances);
+            if (allDistances.length === targetLandmarkCount) {
+                break;
+            }
 
             let farthestDistance = -1;
             let farthestIndex = -1;
@@ -488,7 +506,13 @@ class TerraRoute implements Router {
                     continue;
                 }
 
-                const distanceAtNode = computedDistances[node];
+                // Spread landmarks across the component by maximizing the distance
+                // to the closest landmark already selected.
+                const newDistance = computedDistances[node];
+                if (newDistance < nearestDistances[node]) {
+                    nearestDistances[node] = newDistance;
+                }
+                const distanceAtNode = nearestDistances[node];
                 if (!Number.isFinite(distanceAtNode)) {
                     continue;
                 }
