@@ -49,32 +49,34 @@ console.log("Shortest route:", JSON.stringify(route, null, 2));
 
 Understanding and debugging routing graphs can be complicated. There is an additional helper library called [Terra Route Graph](https://www.github.com/JamesLMilner/terra-route-graph) (`terra-route-graph`) which can be used to help understand the graphs you are working with.
 
+Print statistics for a checked-in city graph without running benchmarks:
+
+```sh
+npm run statistics -- london
+npm run statistics -- paris
+npm run statistics -- berlin
+```
+
+The command reports features, unique nodes and undirected edges, segment occurrences, connected components, largest-component size, and node degrees using the same analysis as the city benchmarks. Use `--help` for usage or `npm run --silent statistics -- paris --json` for machine-readable JSON.
+
 ## Benchmarks
 
-The benchmarks make use of a series out route example route networks from OSM in a moderate sized section of East London. It runs against the GeoJSON Path Finder library and also the ngraph.graph library. You can run the benchmarks yourself using:
+By default, the benchmarks compare Terra Route and GeoJSON Path Finder on square OpenStreetMap networks in central London, Paris, and Berlin using reproducible reachable queries. Each city fixture covers around 3 km². GeoJSON Pathfinder is included by default, you can add `--ngraph` to include ngraph. Using default Haversine distance, Terra Route is approximately 7x faster than GeoJSON Path Finder with Haversine distance for A -> B path finding. Please see the caveats under 'Limitations' below as it is not a like-for-like comparison in terms of behaviour.
 
-```
+Example command runs:
+
+```sh
 npm run benchmark
+npm run benchmark -- --ngraph
+npm run benchmark -- --cities paris,berlin --samples 8 --pairs 100 --seed 2026 --json scratch/city-benchmarks.json
 ```
-
-Here is an example output of a benchmark run for routing:
-
-<pre>
-Terra Route         | ████ 91ms
-GeoJSON Path Finder | ██████████████████████ 537ms
-ngraph.graph        | ██████████████████████████████████████████████████ 1229ms
-</pre>
-
-Using default Haversine distance, Terra Route is approximately 5.75x faster than GeoJSON Path Finder with Haversine distance for A -> B path finding. If you pass in the CheapRuler distance metric (you can use the exposed `createCheapRuler` function), it is approximately x8 faster than GeoJSON Path Finder with Haversine distance. 
-
-For initialisation of the network, Terra Route is approximately 19x faster with Haversine than GeoJSON Path Finder. Terra Draw splits out instantiating the Class of the library from the actual graph building, which is done via `buildRouteGraph`. This allows you to defer graph creation to an appropriate time.
 
 Terra Route uses an [A* algorithm](https://en.wikipedia.org/wiki/A*_search_algorithm) landmark-assisted heuristics. By default it uses a [four-ary heap](https://en.wikipedia.org/wiki/D-ary_heap) for the underlying priority queue, although this is configurable. 
 
 ## Limitations
 
 - Terra Route does not currently support weighting functions.
-- Coordinates must be identical to be considered connected
+- Coordinates must be identical to be considered connected, which differentiates it from GeoJSON Pathfinder which has a `tolerance` option.
 
 ## Acknowledgements
 

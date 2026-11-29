@@ -1,0 +1,58 @@
+{
+  "city": "paris",
+  "center": [
+    2.3522,
+    48.8566
+  ],
+  "areaSquareKilometers": 3,
+  "bounds": [
+    2.340362622442514,
+    48.848811646431024,
+    2.364037377557486,
+    48.86438835356898
+  ],
+  "query": "[out:json][timeout:180][maxsize:134217728];\nway[\"highway\"][\"area\"!=\"yes\"][\"highway\"!~\"^(proposed|construction|abandoned|razed|platform|rest_area|services)$\"](48.848811646431024,2.340362622442514,48.86438835356898,2.364037377557486);\nout body geom;\n",
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "downloadedAt": "2026-09-08T21:41:29.938Z",
+  "osmTimestamp": "2026-09-08T21:39:37Z",
+  "attribution": "© OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "licenseUrl": "https://www.openstreetmap.org/copyright",
+  "rawSha256": "83492cf2b51e9e8e0b1043f519138243bb489280f93a0f5987181174441b89ff",
+  "downloadedWays": 6717,
+  "beforeSnapping": {
+    "features": 6721,
+    "nodes": 15496,
+    "segments": 18482,
+    "components": 284,
+    "largestComponentNodes": 14609,
+    "largestComponentPercent": 94.27594217862674,
+    "bounds": [
+      2.340362622442514,
+      48.848811646431024,
+      2.364037377557486,
+      48.86438835356898
+    ]
+  },
+  "snapping": {
+    "thresholdMeters": 0.5,
+    "mergedCoordinates": 184,
+    "maximumDisplacementMeters": 0.4998114564590495,
+    "removedConsecutiveCoordinates": 161,
+    "removedFeatures": 13
+  },
+  "afterSnapping": {
+    "features": 6708,
+    "nodes": 15311,
+    "segments": 18321,
+    "components": 274,
+    "largestComponentNodes": 14461,
+    "largestComponentPercent": 94.44843576513617,
+    "bounds": [
+      2.340362622442514,
+      48.848811646431024,
+      2.364037377557486,
+      48.86438835356898
+    ]
+  }
+}

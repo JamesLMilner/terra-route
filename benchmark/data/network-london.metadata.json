@@ -1,0 +1,58 @@
+{
+  "city": "london",
+  "center": [
+    -0.1276,
+    51.5074
+  ],
+  "areaSquareKilometers": 3,
+  "bounds": [
+    -0.14011314904148675,
+    51.49961164643102,
+    -0.11508685095851325,
+    51.51518835356897
+  ],
+  "query": "[out:json][timeout:180][maxsize:134217728];\nway[\"highway\"][\"area\"!=\"yes\"][\"highway\"!~\"^(proposed|construction|abandoned|razed|platform|rest_area|services)$\"](51.49961164643102,-0.14011314904148675,51.51518835356897,-0.11508685095851325);\nout body geom;\n",
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "downloadedAt": "2026-11-29T10:30:26.742Z",
+  "osmTimestamp": "2026-11-29T10:29:06Z",
+  "attribution": "© OpenStreetMap contributors",
+  "license": "ODbL-1.0",
+  "licenseUrl": "https://www.openstreetmap.org/copyright",
+  "rawSha256": "0d68098de85c3afbe955beae7fa0a44645bfa1bb44e142280f29246d3e8780e5",
+  "downloadedWays": 6066,
+  "beforeSnapping": {
+    "features": 6071,
+    "nodes": 14037,
+    "segments": 16331,
+    "components": 62,
+    "largestComponentNodes": 13700,
+    "largestComponentPercent": 97.59920210871269,
+    "bounds": [
+      -0.14011314904148675,
+      51.49961164643102,
+      -0.11508685095851325,
+      51.51518835356897
+    ]
+  },
+  "snapping": {
+    "thresholdMeters": 0.5,
+    "mergedCoordinates": 198,
+    "maximumDisplacementMeters": 0.49949017395013234,
+    "removedConsecutiveCoordinates": 146,
+    "removedFeatures": 36
+  },
+  "afterSnapping": {
+    "features": 6035,
+    "nodes": 13838,
+    "segments": 16185,
+    "components": 60,
+    "largestComponentNodes": 13512,
+    "largestComponentPercent": 97.64416823240353,
+    "bounds": [
+      -0.14011314904148675,
+      51.49961164643102,
+      -0.11508685095851325,
+      51.51518835356897
+    ]
+  }
+}
