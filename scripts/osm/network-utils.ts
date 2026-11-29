@@ -1,4 +1,5 @@
 import { FeatureCollection, LineString, Position } from "geojson";
+import { analyzeNetwork } from "../../benchmark/network-stats";
 
 export type Network = FeatureCollection<LineString>;
 export type Bounds = [number, number, number, number]; // west, south, east, north
@@ -100,23 +101,6 @@ export function clipLine(coordinates: Position[], bounds: Bounds): Position[][] 
     return lines.filter(line => line.length >= 2);
 }
 
-function disjointSet(count: number) {
-    const parents = Int32Array.from({ length: count }, (_, index) => index);
-    const find = (index: number): number => {
-        while (parents[index] !== index) {
-            parents[index] = parents[parents[index]];
-            index = parents[index];
-        }
-        return index;
-    };
-    const join = (first: number, second: number) => {
-        const firstRoot = find(first);
-        const secondRoot = find(second);
-        parents[Math.max(firstRoot, secondRoot)] = Math.min(firstRoot, secondRoot);
-    };
-    return { find, join };
-}
-
 export function snapNetwork(network: Network, thresholdMeters = 0.5) {
     if (!Number.isFinite(thresholdMeters) || thresholdMeters <= 0) {
         throw new Error("Snap threshold must be positive and finite");
@@ -208,31 +192,16 @@ export function snapNetwork(network: Network, thresholdMeters = 0.5) {
 }
 
 export function networkStats(network: Network) {
-    const indices = new Map<string, number>();
-    let segments = 0;
-    for (const feature of network.features) {
-        segments += feature.geometry.coordinates.length - 1;
-        for (const point of feature.geometry.coordinates) {
-            if (!indices.has(key(point))) {
-                indices.set(key(point), indices.size);
-            }
-        }
-    }
-    const sets = disjointSet(indices.size);
-    for (const feature of network.features) {
-        const coordinates = feature.geometry.coordinates;
-        for (let index = 1; index < coordinates.length; index++) {
-            sets.join(indices.get(key(coordinates[index - 1]))!, indices.get(key(coordinates[index]))!);
-        }
-    }
-    const sizes = new Map<number, number>();
-    for (const index of indices.values()) {
-        const root = sets.find(index);
-        sizes.set(root, (sizes.get(root) ?? 0) + 1);
-    }
-    const components = [...sizes.values()].sort((first, second) => second - first);
-    return { features: network.features.length, nodes: indices.size, segments,
-        components: components.length, largestComponentNodes: components[0] ?? 0,
-        largestComponentPercent: (components[0] ?? 0) / indices.size * 100,
-        bounds: boundsOf(network) };
+    const { stats } = analyzeNetwork(network);
+    // Keep the fixture metadata schema stable while sharing graph analysis
+    // with the city benchmarks and statistics command.
+    return {
+        features: stats.features,
+        nodes: stats.nodes,
+        segments: stats.segments,
+        components: stats.components,
+        largestComponentNodes: stats.largestComponentNodes,
+        largestComponentPercent: stats.largestComponentPercent,
+        bounds: boundsOf(network),
+    };
 }

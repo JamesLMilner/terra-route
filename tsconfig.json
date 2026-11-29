@@ -4,10 +4,12 @@
         "strict": true,
         "module": "es6",
         "target": "es6",
+        "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker.ImportScripts", "ScriptHost"],
         "jsx": "react",
         "sourceMap": true,
         "allowJs": true,
         "moduleResolution": "node",
+        "types": ["node", "jest"],
         "allowSyntheticDefaultImports": true
     },
     "exclude": [

@@ -15,7 +15,7 @@ interface ResponseData {
     osm3s?: { timestamp_osm_base?: string };
     remark?: string;
 }
-const cities = { paris: [2.3522, 48.8566], berlin: [13.405, 52.52] };
+const cities = { london: [-0.1276, 51.5074], paris: [2.3522, 48.8566], berlin: [13.405, 52.52] };
 const endpoint = process.env.OVERPASS_URL ?? "https://overpass-api.de/api/interpreter";
 const highwayFilter = '["highway"]["area"!="yes"]["highway"!~"^(proposed|construction|abandoned|razed|platform|rest_area|services)$"]';
 const outputDirectory = resolve("benchmark/data");
@@ -32,7 +32,7 @@ async function main() {
     const offline = argumentsList.includes("--offline");
     const refresh = argumentsList.includes("--refresh");
     if (offline && refresh || argumentsList.some(argument => argument.startsWith("--") && !["--offline", "--refresh"].includes(argument))) {
-        throw new Error("Usage: download-networks.ts [paris] [berlin] [--offline | --refresh]");
+        throw new Error("Usage: download-networks.ts [london] [paris] [berlin] [--offline | --refresh]");
     }
     const selected = names.length ? names : Object.keys(cities);
     for (const name of selected) {
@@ -42,9 +42,6 @@ async function main() {
     }
     await mkdir(cacheDirectory, { recursive: true });
     await mkdir(outputDirectory, { recursive: true });
-    const referenceText = await readFile(resolve("benchmark/data/network.json"), "utf8");
-    const reference = JSON.parse(referenceText) as Network;
-    console.log("Reference London network:", networkStats(reference));
     for (const name of selected as (keyof typeof cities)[]) {
         const bounds = squareBounds(cities[name], 3);
         const [west, south, east, north] = bounds;
@@ -106,8 +103,6 @@ async function main() {
             osmTimestamp: data.osm3s?.timestamp_osm_base,
             attribution: "© OpenStreetMap contributors", license: "ODbL-1.0",
             licenseUrl: "https://www.openstreetmap.org/copyright",
-            reference: "benchmark/data/network.json",
-            referenceSha256: createHash("sha256").update(referenceText).digest("hex"),
             rawSha256: createHash("sha256").update(rawText).digest("hex"),
             downloadedWays: data.elements.length,
             beforeSnapping: networkStats(clipped), snapping: normalized.stats,

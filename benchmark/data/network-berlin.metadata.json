@@ -18,8 +18,6 @@
   "attribution": "© OpenStreetMap contributors",
   "license": "ODbL-1.0",
   "licenseUrl": "https://www.openstreetmap.org/copyright",
-  "reference": "benchmark/data/network.json",
-  "referenceSha256": "b4a417c695b560d4cd0017e30357e7926696111ef1cdfbb6c1ef6717a2e5fba6",
   "rawSha256": "b60b28e75b36b580a97efdf5b02bf163c2a698d8e1f17c4074ae7596c635bff1",
   "downloadedWays": 4400,
   "beforeSnapping": {

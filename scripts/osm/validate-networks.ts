@@ -5,7 +5,11 @@ import { Feature, Point, Position } from "geojson";
 import { TerraRoute } from "../../src/terra-route";
 import { Network, networkStats, snapNetwork } from "./network-utils";
 
-for (const city of ["paris", "berlin"]) {
+const cities = process.argv.slice(2);
+const selected = cities.length ? cities : ["london", "paris", "berlin"];
+assert(selected.every(city => ["london", "paris", "berlin"].includes(city)),
+    "Usage: validate-networks.ts [london] [paris] [berlin]");
+for (const city of selected) {
     const network: Network = JSON.parse(readFileSync(`benchmark/data/network-${city}.json`, "utf8"));
     const metadata = JSON.parse(readFileSync(`benchmark/data/network-${city}.metadata.json`, "utf8"));
     assert.equal(metadata.areaSquareKilometers, 3);
