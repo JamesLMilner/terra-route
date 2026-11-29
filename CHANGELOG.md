@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.0.19](https://github.com/JamesLMilner/terra-route/compare/terra-route@0.0.18...terra-route@0.0.19) (2026-11-29)
+
+
+### chore
+
+* add more cities for benchmarking and testing (#19) ([](https://github.com/JamesLMilner/terra-route/commit/ca601594e60c31c9fb62dd5130edc2c275f81c7a)), closes [#19](https://github.com/JamesLMilner/terra-route/issues/19)
+* add nojekyll to build (#18) ([](https://github.com/JamesLMilner/terra-route/commit/5f2eaf827d9cc0659eae22abc1f1c3431af6af08)), closes [#18](https://github.com/JamesLMilner/terra-route/issues/18)
+
+
+### perf
+
+* improve performance by around 2x (#20) ([](https://github.com/JamesLMilner/terra-route/commit/5f5e95bdb5f65ff78fba8919cd37067fba7a61b7)), closes [#20](https://github.com/JamesLMilner/terra-route/issues/20)
+
 ## [0.0.18](https://github.com/JamesLMilner/terra-route/compare/terra-route@0.0.17...terra-route@0.0.18) (2026-08-14)
 
 
