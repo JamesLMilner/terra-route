@@ -7,6 +7,7 @@
         "docs:serve": "serve ./docs",
         "test": "jest --silent=false",
         "benchmark": "tsx benchmark/benchmark.ts",
+        "benchmark:cities": "tsx benchmark/cities.ts",
         "benchmark:loop": "for i in {1..8}; do npm run -s benchmark | awk '/GRAPH ROUTING PERFORMANCE/{p=1} p && /Terra Route took/{print $0; p=0}'; done",
         "analyze": "npx fta-cli ./src --config-path fta.config.json",
         "build": "microbundle",
