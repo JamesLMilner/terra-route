@@ -7,7 +7,7 @@
         "docs:serve": "serve ./docs",
         "test": "jest --silent=false",
         "benchmark": "node --import tsx benchmark/cli/index.ts",
-        "statistics": "node --import tsx benchmark/network/network-stats.ts",
+        "statistics": "node --import tsx benchmarkn/network/network-stats.ts",
         "analyze": "npx fta-cli ./src --config-path fta.config.json",
         "build": "microbundle",
         "watch": "microbundle --watch --format modern",

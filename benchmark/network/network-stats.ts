@@ -2,8 +2,8 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { FeatureCollection, LineString } from "geojson";
-import { cityNetworks, isCity } from "../../benchmark/data/cities";
-import { analyzeNetwork } from "../../benchmark/network-stats";
+import { cityNetworks, isCity } from "../data/cities";
+import { analyzeNetwork } from "../network-stats";
 
 const usage = `Usage: npm run statistics -- <city> [--json]
 Cities: ${Object.keys(cityNetworks).join(", ")}`;
