@@ -61,7 +61,9 @@ The command reports features, unique nodes and undirected edges, segment occurre
 
 ## Benchmarks
 
-By default, the benchmarks compare Terra Route and GeoJSON Path Finder on square OpenStreetMap networks in central London, Paris, and Berlin using reproducible reachable queries. Each city fixture covers around 3 km². GeoJSON Pathfinder is included by default, you can add `--ngraph` to include ngraph.
+By default, the benchmarks compare Terra Route and GeoJSON Path Finder on square OpenStreetMap networks in central London, Paris, and Berlin using reproducible reachable queries. Each city fixture covers around 3 km². GeoJSON Pathfinder is included by default, you can add `--ngraph` to include ngraph. Using default Haversine distance, Terra Route is approximately 7x faster than GeoJSON Path Finder with Haversine distance for A -> B path finding. Please see the caveats under 'Limitations' below as it is not a like-for-like comparison in terms of behaviour.
+
+Example command runs:
 
 ```sh
 npm run benchmark
@@ -74,7 +76,7 @@ Terra Route uses an [A* algorithm](https://en.wikipedia.org/wiki/A*_search_algor
 ## Limitations
 
 - Terra Route does not currently support weighting functions.
-- Coordinates must be identical to be considered connected
+- Coordinates must be identical to be considered connected, which differentiates it from GeoJSON Pathfinder which has a `tolerance` option.
 
 ## Acknowledgements
 
